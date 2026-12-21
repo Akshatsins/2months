@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kaun Banega Crorepati</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&text=0123456789%E2%82%B9&display=swap">
+<style>
+/* Layout: one phone-width column styled like a quiz-show studio: ladder, stage with two sprites, host bubble, question, four options. */
+:root {
+  --night: #070a2e;
+  --navy: #101a63;
+  --royal: #1d2fa3;
+  --gold: #f2c14e;
+  --orange: #ff8a1f;
+  --green: #2fbf71;
+  --red: #e3262e;
+  --pink: #ff7aa8;
+  --paper: #f4eee3;
+  --muted: #aab1e8;
+  --ink: #17110a;
+  /* DM Sans is loaded as digits only, so numbers read clearly while all letters stay pixel style. */
+  --font: 'DM Sans', 'Pixelify Sans', 'Courier New', monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--night);
+  background-image:
+    radial-gradient(ellipse 70% 40% at 50% 0%, #1d2fa355, transparent 70%),
+    radial-gradient(ellipse 80% 30% at 50% 100%, #3a1a6a66, transparent 70%);
+  background-attachment: fixed;
+  color: var(--paper);
+  font-family: var(--font);
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 1.35;
+  -webkit-tap-highlight-color: transparent;
+}
+.app {
+  max-width: 520px;
+  margin: 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-block: 14px 28px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.px {
+  position: relative;
+  margin: 4px;
+  background: var(--bg, var(--navy));
+  box-shadow: 0 -4px 0 0 var(--bc, var(--gold)), 0 4px 0 0 var(--bc, var(--gold)), -4px 0 0 0 var(--bc, var(--gold)), 4px 0 0 0 var(--bc, var(--gold));
+}
+button { font-family: var(--font); color: inherit; cursor: pointer; border: 0; }
+button:focus-visible { outline: 3px solid var(--paper); outline-offset: 4px; }
+[hidden] { display: none !important; }
+
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mini { background: transparent; border: 2px solid var(--muted); color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 10px; }
+.live { background: var(--red); color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; padding: 3px 10px; display: inline-flex; gap: 8px; align-items: center; }
+.live i { width: 8px; height: 8px; background: #fff; display: block; animation: blink 1.2s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+
+.ladder { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 26px); gap: 5px; }
+.ladder li { text-align: center; font-weight: 700; font-size: 16px; padding: 3px 0; background: #0c1244; border: 2px solid #2b3a9c; color: var(--muted); }
+.ladder li.done { background: var(--green); border-color: var(--green); color: var(--ink); }
+.ladder li.cur { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+
+.stage { position: relative; height: 122px; margin: 4px; overflow: hidden; background: linear-gradient(#0a0f3d, #16227e); border: 4px solid var(--gold); }
+.stage::before { content: ''; position: absolute; inset: 0; background:
+    conic-gradient(from 160deg at 25% -10%, transparent 0 10deg, #ffffff18 10deg 28deg, transparent 28deg),
+    conic-gradient(from 190deg at 75% -10%, transparent 0 10deg, #ffffff18 10deg 28deg, transparent 28deg); }
+.sign { position: absolute; top: 6px; left: 0; right: 0; text-align: center; font-weight: 700; font-size: 14px; letter-spacing: 0.22em; color: var(--gold); text-shadow: 2px 2px 0 #000; animation: neon 1.6s steps(2, start) infinite; }
+@keyframes neon { 50% { color: #ffe9a8; } }
+.floor { position: absolute; left: 0; right: 0; bottom: 0; height: 28px; background: #241a52; border-top: 4px solid #8a6a1c; }
+.who { position: absolute; bottom: 24px; width: 44px; height: auto; image-rendering: pixelated; animation: bob 0.9s steps(1, end) infinite alternate; }
+.who.host { left: 16%; }
+.who.girl { right: 16%; animation-delay: 0.45s; }
+.who.jump { animation: hop 0.5s steps(4, end) 3; }
+@keyframes bob { to { transform: translateY(-3px); } }
+@keyframes hop { 50% { transform: translateY(-16px); } }
+.name { position: absolute; bottom: 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); width: 80px; text-align: center; }
+.name.host { left: calc(16% - 11px); }
+.name.girl { right: calc(16% - 11px); }
+
+.bubble { --bc: var(--paper); --bg: #0c1244; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 4px; }
+.bhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; }
+.bubble .tag { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+.bubble p { margin: 0; min-height: 5.4em; font-size: 16px; }
+.btn { background: var(--gold); color: var(--ink); font-weight: 700; font-size: 17px; text-transform: uppercase; letter-spacing: 0.05em; padding: 10px 16px; margin: 4px; box-shadow: 0 -4px 0 0 var(--gold), 0 4px 0 0 var(--gold), -4px 0 0 0 var(--gold), 4px 0 0 0 var(--gold), 6px 8px 0 0 #8a6a1c; }
+.btn:active { transform: translate(3px, 3px); }
+.bubble .btn { padding: 4px 12px; font-size: 14px; margin: 4px; }
+.bubble .btn[hidden] { display: block !important; visibility: hidden; }
+
+.prize { text-align: center; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+.question { --bc: var(--gold); --bg: var(--royal); padding: 12px 14px; text-align: center; font-weight: 700; font-size: 20px; text-wrap: balance; }
+.opts { display: grid; gap: 8px; margin: 4px; }
+.opt { --bc: var(--gold); --bg: var(--navy); position: relative; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 16px; padding: 9px 14px; margin: 4px; min-width: 0; background: var(--bg); box-shadow: 0 -4px 0 0 var(--bc), 0 4px 0 0 var(--bc), -4px 0 0 0 var(--bc), 4px 0 0 0 var(--bc); }
+.opt b { color: var(--orange); font-size: 19px; flex: none; }
+.opt span { min-width: 0; overflow-wrap: anywhere; flex: 1; }
+.opt.sel { --bg: var(--orange); --bc: var(--orange); color: var(--ink); }
+.opt.sel b { color: var(--ink); }
+.opt.blink { animation: flash 0.3s steps(1, start) infinite; }
+@keyframes flash { 50% { --bg: var(--navy); background: var(--navy); color: var(--paper); } }
+.opt.ok { --bg: var(--green); --bc: var(--green); color: var(--ink); animation: none; }
+.opt.ok b { color: var(--ink); }
+.opt.bad { --bg: var(--red); --bc: var(--red); color: #fff; animation: shake 0.4s steps(4, end); }
+.opt.bad b { color: #fff; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.opt.gone { opacity: 0.2; pointer-events: none; }
+.opt .pbar { position: absolute; left: 0; bottom: -4px; height: 6px; background: var(--pink); width: 0; transition: width 0.6s steps(10, end); }
+.opt .pct { flex: none; font-size: 13px; font-weight: 700; color: var(--pink); }
+.opt.sel .pct, .opt.ok .pct { color: var(--ink); }
+
+.lifes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 2px 4px; }
+.life { background: #0c1244; border: 3px solid var(--gold); color: var(--gold); font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; padding: 7px 12px; }
+.life:disabled { opacity: 0.3; border-color: var(--muted); color: var(--muted); cursor: default; text-decoration: line-through; }
+.lockrow { display: flex; justify-content: center; min-height: 50px; }
+
+.intro { display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center; padding-top: 4px; }
+.intro h1 { margin: 0; font-size: clamp(36px, 11vw, 52px); line-height: 1; color: var(--gold); text-shadow: 3px 3px 0 #000, 6px 6px 0 var(--red); text-wrap: balance; }
+.intro .sub { color: var(--pink); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; font-size: 15px; }
+.rules { --bc: #2b3a9c; --bg: #0c1244; padding: 12px 16px; text-align: left; width: 100%; font-size: 16px; }
+.rules p { margin: 0 0 6px; }
+.rules p:last-child { margin: 0; }
+.rules .fine { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.was { font-size: 26px; font-weight: 700; color: var(--muted); }
+
+.win { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.win h2 { margin: 0; font-size: clamp(30px, 9vw, 42px); line-height: 1.05; color: var(--gold); text-shadow: 3px 3px 0 #000; text-wrap: balance; }
+.win .tiny { color: var(--muted); font-size: 14px; }
+.ticket { --bc: var(--pink); --bg: #2a0f3d; padding: 18px 16px; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.ticket .big { font-size: 24px; font-weight: 700; color: var(--paper); }
+.lips { width: 140px; height: auto; image-rendering: pixelated; animation: bob 0.7s steps(1, end) infinite alternate; }
+.lips.mwah { animation: mwah 0.9s steps(6, end) 1 forwards; }
+@keyframes mwah { 0% { transform: scale(1); } 50% { transform: scale(1.7) rotate(-8deg); } 100% { transform: scale(1.2); } }
+.again { background: none; color: var(--muted); font-size: 14px; text-decoration: underline; padding: 6px; }
+
+canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+
+@media (prefers-reduced-motion: reduce) {
+  .live i, .sign, .who, .lips, .opt.blink, .opt.bad, .who.jump { animation: none !important; }
+  .opt .pbar { transition: none; }
+}
+</style>
+</head>
+<body>
+
+
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="app">
+  <div class="bar">
+    <span class="live"><i></i>LIVE</span>
+    <ol class="ladder" id="ladder" aria-label="Question progress"></ol>
+    <button id="snd" class="mini" type="button">Sound: on</button>
+  </div>
+
+  <div class="stage" aria-hidden="true">
+    <div class="sign">KAUN BANEGA CROREPATI</div>
+    <img id="host" class="who host" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEcAAABvCAYAAAC+T91EAAACO0lEQVR4Xu2cPy9DURiHXW0MLEiKFpEYjCLEQuwdrJ0sFomYmG0SVmwSkVhM/QI+ACIEX0AiKfF/sDAQIUbnNvc955er/j3P2Jz3nOb2+b09t+1pND62VGdxXDlJHNL8evRmzeHDQ2Yocsd95dwW9daA/wwXJwEuTgJRoadkJiet3P8kqvU3F8whVhqYgzkamIM5GpiDORqYgzkamIM5GpiDORqYgzkamJNAVrum4WwvT8aKinOb5kRunU9NWmAOPUcDczBHI/vakrMr7+0hCtWa9E+CWBErDcxJexP4nb1CXdvdPPr0Wsyh52hgTto9x4fBqbVPw47Xp33KTNx5P0hrbhfMoedoYA7maGAO5mhgDuZoRO0DM8GVh/MdqZx1cLm6uIo9lu/KBz+/agwvXsfOVVgQK2KlgTmYo1Gzr4Orsbd1YD7r/EQ6DVmBWBErDcxJwGsT2HC3HbzpK7cXtJdLoHRzGVz1nCuam0LMoedoYA7maETdnb3Bzfa/QKyIlQbmYI4G5mCOBuZgjkZUKS+Ym8DRWfsAx1+EWBErDcxJINt9tuFxWTMeY34Xuyvxw3EumEPP0cAczNHIdq68mJWZ6O81ZB+IFbHSwJykTeD+qn1ggxtPYIccAj2HdyuNqGd0JLiy6anN/PTQh8fGW/M3MrVci7vyAOg59BwNzMEcDczBHA3MwRwNzMEcDczBHA3MwRwNzMEcDczBHA3MwRwN6R8Jzk93tNUcWvv7zHlquZYLsSJWGpiTwDshO1TMaq3bqgAAAABJRU5ErkJggg==" alt="" width="71" height="111">
+    <img id="girl" class="who girl" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABvCAYAAABPRIbJAAACk0lEQVR4Xu2cQUsUYRjHd0pB6BQSRAftGmhgFESC4FcIOgS10ScQ9hB+g6TDgn4BcQs81VGPgSAIRQt18BrRIYhOKYgmRuBl3nmX//D+Z6Zt+/2O4zPvOzv8nv8+s7uYXZt+0FKMH747UzX/IieX7mTqui+ogv8dbpCAGyQYi/19VDMnJHydsUzCIFrMA4MwyCMa0ilMTV6Xp3358VnWDBu0GC3mgUFqUDy9fCUyQKnTijSZL3XlXexeYBAZ5IFBGORR2aDYJE2+IdBitJgHBqlBURXUyfuXHbn87cddWVMnGEQGeWAQBnlgEAZ5YBAGeSQPiuGQd+PhinclAzj8dZy07v7mcu681IGTFqPFPDBIMDbxdauSn9eFPf+HMJdiNYq61i0LBpFBHhiEQR7RQTH8arfJbxH+JrE3LFqMFvPAIDUoqoJBjH86kqemDIYhBzPtwrH9zfyhMtcSo0zWYhAZ5IFBGOQRDekyg+HJ7IS3c6vV2l3dk2vML8mSSq5lELQYLeaBQXUNip3+LbW2ZkGv8bqvl0mlTNZiEBnkgUEY5JH8NN8UvasXi1s9vZs/tl4cONvfTiu5RFqMFvPAIDUoLnReFUp2uo/UeY0Ry5JesHtVeRO7FxhEBnlgEAZ5ZN+31+Tvgyp5ck+EQXHIIYPIII+hf1iNDoHPd71XfU537oNchxajxTwwCIM8MAiDPDAIgzwwCIM8MAiDPDBIkE3P31M1UT6+6eU+iXy78UKus/jkWa7m5v22/Kf74T6plNkrBgaRQR4YJBj6TxRjpORdKhhEBnlgEAZ5YBAGeWAQBnlUNiiGD6KjAi1Gi3lg0Cg+rDaZdxhEBnlgEAZ5JA+KWf+nt3NJmtpnELQYLeaBQYLfKp+EBH3e/gsAAAAASUVORK5CYII=" alt="" width="72" height="111">
+    <div class="floor"></div>
+    <div class="name host">Akshat</div>
+    <div class="name girl">Jaanu</div>
+  </div>
+
+  <div class="bubble px" id="bubble">
+    <div class="bhead"><span class="tag">Akshat · Host</span><button id="nextBtn" class="btn" type="button" hidden>Next</button></div>
+    <p id="say" aria-live="polite"></p>
+  </div>
+
+  <section id="intro" class="intro">
+    <p class="sub">2 month anniversary special</p>
+    <h1>Kaun Banega Crorepati</h1>
+    <div class="rules px">
+      <p>Contestant: Jaanu</p>
+      <p>Host: Akshat (very nervous)</p>
+      <p>Grand prize: ₹1 Crore*</p>
+      <p>Rule 1: You cannot lose.</p>
+      <p>Rule 2: See rule 1.</p>
+      <p class="fine">*Subject to the host's bank balance.</p>
+    </div>
+    <button id="startBtn" class="btn" type="button">Take the hot seat</button>
+  </section>
+
+  <section id="qwrap" hidden>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="prize" id="prize"></div>
+      <div class="question px" id="question"></div>
+      <div class="opts" id="opts"></div>
+      <div class="lockrow"><button id="lockBtn" class="btn" type="button" hidden>Lock kiya jaye?</button></div>
+      <div class="lifes">
+        <button class="life" id="lifeFifty" type="button">50:50</button>
+        <button class="life" id="lifePoll" type="button">Audience poll</button>
+        <button class="life" id="lifeCall" type="button">Call Akshat</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="win" class="win" hidden>
+    <p class="tiny">2 months together · 22 Oct to 22 Dec 2026</p>
+    <h2>Jaanu wins ₹1 Crore!</h2>
+    <div class="ticket px">
+      <div class="was"><s>₹1 CRORE</s></div>
+      <div class="tiny">Converted due to low funds</div>
+      <svg id="lips" class="lips" viewBox="0 0 14 8" shape-rendering="crispEdges" aria-hidden="true"></svg>
+      <div class="big">One kiss from Akshat</div>
+      <div class="tiny">Valid forever. Redeem in person, the day we meet. No refunds. Sponsor's budget: ₹0.</div>
+    </div>
+    <button id="claimBtn" class="btn" type="button">Claim my kiss</button>
+    <p class="tiny" id="claimNote" hidden>Kiss loaded. Delivery: in person. I love you, Jaanu. ya ya ya.</p>
+    <button id="againBtn" class="again" type="button">Play again</button>
+  </section>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var PRIZES = ['₹1,000', '₹10,000', '₹1,00,000', '₹10,00,000', '₹1 CRORE'];
+
+  var EGO = [
+    'Wrong? Not today. The host has decided you cannot lose. Answer corrected!',
+    'Computer ji says wrong. But Computer ji works for me, and I say you are right. Corrected!',
+    'Hmm, wrong. But I made the rules, and rule one says you cannot lose. Fixed!',
+    'That was wrong, but the host is a little biased. Corrected!'
+  ];
+  var NAUGHTY = 'Haha, naughty! Remember, this is a family-friendly show. Corrected!';
+
+  var QS = [
+    {
+      lead: 'Question one, for ₹1,000. A warm-up. It is about me, but do not worry, I am not that interesting.',
+      q: 'When is my birthday?',
+      opts: ['1st April', '28th June', '28th July', '26th June'], ans: 1,
+      joke: ['Correct! 28th June. I am impressed. Some years I forget it myself.']
+    },
+    {
+      lead: 'Question two, for ₹10,000. Take a deep breath. I will try not to look too nervous.',
+      q: 'How much do I love you?',
+      opts: ['More than my huge c... sorry, it\'s a family-friendly show', 'As much as I love Bigg Boss', 'More than anything else', 'Slightly less than my phone'], ans: 2,
+      joke: ['More than anything else. Yes. I could not say it better myself, and my English is not good enough to try.']
+    },
+    {
+      lead: 'Question three, for ₹1,00,000. Be honest. I am ready for anything, even the English option.',
+      q: 'What do you love about me?',
+      opts: ['Your sexy body', 'Your cute face', 'Your English', 'Everything'], ans: 3,
+      joke: ['Everything. You are too kind. My English and I are very lucky.']
+    },
+    {
+      lead: 'Question four, for ₹10,00,000. This one is about you, which is my favourite topic.',
+      q: 'What do I love about you?',
+      opts: ['Everything', 'Your laugh', 'Your sexy body and face', 'Your eyes'], ans: 0,
+      joke: ['Everything. That one was easy. It is true for every single thing about you.']
+    },
+    {
+      lead: 'FINAL question, for ₹1 CRORE. Drumroll please. My hands are shaking, and not because of the money.',
+      q: 'Will you stay with me forever?',
+      opts: ['Let me think about it for 3 business days', 'Yeah baby', 'Only if you stop saying ya ya ya', 'Forever? I have a Bigg Boss finale to watch'], ans: 1,
+      joke: []
+    }
+  ];
+
+  var WELCOME = [
+    'Namaste, and welcome to Kaun Banega Crorepati! I am your host, Akshat. I practised this intro in the mirror, and I am still nervous.',
+    'Today\'s contestant is the one and only Jaanu. Five questions, one grand prize of ₹1 Crore, and you cannot lose. The rules are fair, I made them up myself.'
+  ];
+  var WIN_LINES = [
+    'Yeah baby! Locked. Final. Forever. Computer ji is crying, and so am I, a little.',
+    'Jaanu, congratulations! You have won the grand prize of ₹1 CRORE!',
+    'But there is one tiny problem. The sponsor of this show is a college student with very little money. So the ₹1 Crore has been converted into one kiss from me. I promise to give it with my whole heart. Happy 2 months, Jaanu.'
+  ];
+
+  var state = { qi: 0, sel: -1, phase: 'idle', used: { fifty: false, poll: false, call: false } };
+  var typer = null, full = '', typeDone = null;
+
+  // sound
+  var AC = null, soundOn = true;
+  function ctxAudio() {
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+    if (AC && AC.state === 'suspended') { try { AC.resume(); } catch (e) {} }
+    return AC;
+  }
+  function tone(f, d, at, type, vol) {
+    var a = ctxAudio();
+    if (!a || !soundOn) return;
+    try {
+      var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (at || 0);
+      o.type = type || 'square';
+      o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(vol || 0.05, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(a.destination);
+      o.start(t); o.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  var SFX = {
+    pick: function () { tone(660, 0.07); },
+    lock: function () { tone(220, 0.14); tone(165, 0.18, 0.16); },
+    wait: function () { for (var i = 0; i < 6; i++) tone(i % 2 ? 98 : 110, 0.22, i * 0.34, 'triangle', 0.08); },
+    good: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.16, i * 0.1); }); },
+    bad: function () { tone(196, 0.18, 0, 'sawtooth'); tone(147, 0.3, 0.18, 'sawtooth'); },
+    fix: function () { [392, 523, 659, 784].forEach(function (f, i) { tone(f, 0.12, i * 0.09); }); },
+    win: function () { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.2, i * 0.13); }); }
+  };
+  $('snd').addEventListener('click', function () {
+    soundOn = !soundOn;
+    $('snd').textContent = 'Sound: ' + (soundOn ? 'on' : 'off');
+    if (soundOn) SFX.pick();
+  });
+
+  // host speech
+  function finishTyping() {
+    if (typer) { clearInterval(typer); typer = null; }
+    $('say').textContent = full;
+    var f = typeDone; typeDone = null;
+    if (f) f();
+  }
+  function say(text, done) {
+    if (typer) { clearInterval(typer); typer = null; }
+    full = text; typeDone = done || null;
+    var i = 0;
+    $('say').textContent = '';
+    if (reduce) { finishTyping(); return; }
+    typer = setInterval(function () {
+      i += 2;
+      $('say').textContent = text.slice(0, i);
+      if (i >= text.length) finishTyping();
+    }, 26);
+  }
+  $('bubble').addEventListener('click', function (e) {
+    if (typer && e.target.id !== 'nextBtn') finishTyping();
+  });
+  function talk(lines, done, lastLabel) {
+    var i = 0, btn = $('nextBtn');
+    function step() {
+      btn.hidden = true;
+      say(lines[i], function () {
+        btn.textContent = i === lines.length - 1 && lastLabel ? lastLabel : 'Next';
+        btn.hidden = false;
+      });
+    }
+    btn.onclick = function () {
+      i += 1;
+      if (i < lines.length) step();
+      else { btn.hidden = true; done(); }
+    };
+    step();
+  }
+
+  function drawLadder(cur) {
+    var out = '';
+    for (var i = 0; i < PRIZES.length; i++) {
+      out += '<li class="' + (i < cur ? 'done' : (i === cur ? 'cur' : '')) + (i === 4 ? ' last' : '') + '">' + (i + 1) + '</li>';
+    }
+    $('ladder').innerHTML = out;
+  }
+
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  var LETTERS = ['A', 'B', 'C', 'D'];
+
+  function jump(el) {
+    el.classList.remove('jump');
+    void el.offsetWidth;
+    el.classList.add('jump');
+  }
+
+  function askQuestion(i) {
+    var q = QS[i];
+    state.qi = i; state.sel = -1; state.phase = 'ask';
+    drawLadder(i);
+    $('intro').hidden = true;
+    $('win').hidden = true;
+    $('qwrap').hidden = false;
+    try { window.scrollTo(0, 0); } catch (e) {}
+    $('prize').textContent = 'Playing for: ' + PRIZES[i];
+    $('question').textContent = q.q;
+    var html = '';
+    q.opts.forEach(function (o, k) {
+      html += '<button class="opt px" type="button" data-i="' + k + '"><b>' + LETTERS[k] + '</b><span>' + esc(o) + '</span><span class="pct" hidden></span><i class="pbar"></i></button>';
+    });
+    $('opts').innerHTML = html;
+    $('lockBtn').hidden = true;
+    $('nextBtn').hidden = true;
+    $('lifeFifty').disabled = state.used.fifty;
+    $('lifePoll').disabled = state.used.poll;
+    $('lifeCall').disabled = state.used.call;
+    say(q.lead);
+  }
+
+  function optEl(i) { return $('opts').children[i]; }
+
+  function choose(i) {
+    if (state.phase !== 'ask') return;
+    state.sel = i;
+    for (var k = 0; k < 4; k++) optEl(k).classList.toggle('sel', k === i);
+    $('lockBtn').hidden = false;
+    SFX.pick();
+  }
+
+  function lock() {
+    if (state.phase !== 'ask' || state.sel < 0) return;
+    state.phase = 'locked';
+    $('lockBtn').hidden = true;
+    optEl(state.sel).classList.add('blink');
+    SFX.lock();
+    setTimeout(SFX.wait, 350);
+    say('Lock kiya jaye? ... Computer ji, lock kar do. ... Drumroll, please...');
+    setTimeout(reveal, reduce ? 700 : 2700);
+  }
+
+  function reveal() {
+    var q = QS[state.qi], c = state.sel === q.ans;
+    var chosen = optEl(state.sel);
+    chosen.classList.remove('blink');
+    function after(lines) {
+      jump($('girl'));
+      var isLast = state.qi === QS.length - 1;
+      if (isLast) { winFlow(); return; }
+      talk(lines, function () { askQuestion(state.qi + 1); }, 'Next question');
+    }
+    state.phase = 'done';
+    if (c) {
+      chosen.classList.remove('sel'); chosen.classList.add('ok');
+      SFX.good();
+      setTimeout(function () { after(q.joke); }, 500);
+    } else {
+      chosen.classList.remove('sel'); chosen.classList.add('bad');
+      SFX.bad();
+      var ego = (state.qi === 1 && state.sel === 0) ? NAUGHTY : EGO[Math.floor(Math.random() * EGO.length)];
+      setTimeout(function () {
+        chosen.classList.remove('bad');
+        optEl(q.ans).classList.add('ok');
+        SFX.fix();
+        after([ego].concat(q.joke));
+      }, reduce ? 400 : 1100);
+    }
+  }
+
+  function winFlow() {
+    talk(WIN_LINES, showWin, 'Claim the prize');
+  }
+
+  var LIPS = [
+    '..RRRR..RRRR..',
+    '.RRLRRRRRRLRR.',
+    'RRRRRRRRRRRRRR',
+    'DDDDDDDDDDDDDD',
+    'RRRRRRRRRRRRRR',
+    '.RRRLLLLLRRRR.',
+    '..RRRRRRRRRR..',
+    '....DDDDDD....'
+  ];
+  function drawLips() {
+    var col = { R: '#e3262e', L: '#ff7b7b', D: '#7a1228' }, out = '';
+    for (var y = 0; y < LIPS.length; y++) for (var x = 0; x < 14; x++) {
+      var ch = LIPS[y][x];
+      if (ch !== '.') out += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + col[ch] + '"/>';
+    }
+    $('lips').innerHTML = out;
+  }
+
+  function showWin() {
+    drawLadder(5);
+    $('qwrap').hidden = true;
+    $('win').hidden = false;
+    $('claimNote').hidden = true;
+    $('lips').classList.remove('mwah');
+    drawLips();
+    jump($('host')); jump($('girl'));
+    SFX.win();
+    confetti(4200);
+    say('Prize converted and loaded. Please keep your hands, hearts and lips ready.');
+    $('nextBtn').hidden = true;
+  }
+
+  function claim() {
+    $('lips').classList.remove('mwah');
+    void $('lips').getBoundingClientRect();
+    $('lips').classList.add('mwah');
+    $('claimNote').hidden = false;
+    say('MWAH! Kiss delivered by Akshat Express. Collect it in person the day we meet. Terms: valid forever, no refunds, a lot of love.');
+    SFX.win();
+    confetti(3000);
+  }
+
+  function lifeFifty() {
+    if (state.phase !== 'ask' || state.used.fifty) return;
+    state.used.fifty = true; $('lifeFifty').disabled = true;
+    var q = QS[state.qi], wrong = [];
+    for (var k = 0; k < 4; k++) if (k !== q.ans && k !== state.sel) wrong.push(k);
+    wrong.sort(function () { return Math.random() - 0.5; });
+    wrong.slice(0, 2).forEach(function (k) { optEl(k).classList.add('gone'); });
+    SFX.fix();
+    say('Computer ji has removed two wrong answers. This lifeline used up my whole week\'s pocket money.');
+  }
+  function lifePoll() {
+    if (state.phase !== 'ask' || state.used.poll) return;
+    state.used.poll = true; $('lifePoll').disabled = true;
+    var q = QS[state.qi], left = 100, share = [];
+    var top = 78 + Math.floor(Math.random() * 14);
+    for (var k = 0; k < 4; k++) share[k] = 0;
+    share[q.ans] = top; left -= top;
+    var others = [0, 1, 2, 3].filter(function (k) { return k !== q.ans; });
+    others.forEach(function (k, idx) {
+      var v = idx === others.length - 1 ? left : Math.floor(Math.random() * (left / 2));
+      share[k] = v; left -= v;
+    });
+    for (var j = 0; j < 4; j++) {
+      var el = optEl(j), p = el.querySelector('.pct');
+      p.hidden = false; p.textContent = share[j] + '%';
+      el.querySelector('.pbar').style.width = share[j] + '%';
+    }
+    SFX.fix();
+    say('The audience has voted. It is a small audience. Mostly friends I begged to come.');
+  }
+  function lifeCall() {
+    if (state.phase !== 'ask' || state.used.call) return;
+    state.used.call = true; $('lifeCall').disabled = true;
+    var q = QS[state.qi];
+    SFX.pick();
+    say('Ring ring... "Hello baby, it is obviously option ' + LETTERS[q.ans] + '. Please do not tell anyone I helped." Call ended.');
+  }
+
+  // confetti
+  function confetti(ms) {
+    if (reduce) return;
+    var c = $('fx'), g = c.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), w = window.innerWidth, h = window.innerHeight;
+    c.width = w * dpr; c.height = h * dpr;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var cols = ['#e3262e', '#f2c14e', '#ff7aa8', '#f4eee3'], bits = [];
+    for (var i = 0; i < 130; i++) bits.push({
+      x: Math.random() * w, y: -20 - Math.random() * h * 0.7, s: 5 + Math.floor(Math.random() * 3) * 3,
+      vx: (Math.random() - 0.5) * 2, vy: 2 + Math.random() * 3, c: cols[i % 4]
+    });
+    var t0 = performance.now();
+    (function frame(now) {
+      g.clearRect(0, 0, w, h);
+      bits.forEach(function (b) {
+        b.x += b.vx; b.y += b.vy;
+        g.fillStyle = b.c;
+        g.fillRect(Math.round(b.x), Math.round(b.y), b.s, b.s);
+      });
+      if (now - t0 < ms) requestAnimationFrame(frame); else g.clearRect(0, 0, w, h);
+    })(t0);
+  }
+
+  // wiring
+  $('opts').addEventListener('click', function (e) {
+    var b = e.target.closest('.opt');
+    if (b) choose(parseInt(b.getAttribute('data-i'), 10));
+  });
+  $('lockBtn').addEventListener('click', lock);
+  $('lifeFifty').addEventListener('click', lifeFifty);
+  $('lifePoll').addEventListener('click', lifePoll);
+  $('lifeCall').addEventListener('click', lifeCall);
+  $('claimBtn').addEventListener('click', claim);
+  $('startBtn').addEventListener('click', function () {
+    ctxAudio();
+    $('intro').hidden = true;
+    SFX.good();
+    talk(WELCOME, function () { askQuestion(0); }, 'First question');
+  });
+  $('againBtn').addEventListener('click', function () {
+    state.used = { fifty: false, poll: false, call: false };
+    $('win').hidden = true;
+    $('nextBtn').hidden = true;
+    drawLadder(0);
+    $('intro').hidden = false;
+    say('Back for more? Same host, same low budget, same very nervous smile.');
+  });
+  window.addEventListener('keydown', function (e) {
+    var k = e.key.toLowerCase();
+    if (state.phase === 'ask' && 'abcd'.indexOf(k) > -1 && k.length === 1 && !$('qwrap').hidden) {
+      var idx = 'abcd'.indexOf(k);
+      if (!optEl(idx).classList.contains('gone')) choose(idx);
+    }
+  });
+
+  drawLadder(0);
+  say('Psst... Jaanu. Press the big yellow button to take the hot seat. I am a little nervous.');
+})();
+</script>
+
+</body>
+</html>
